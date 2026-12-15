@@ -1,0 +1,52 @@
+import json,re,sys
+src=open('app/index.html').read()
+i=src.index('const SEED=')+11;old,end=json.JSONDecoder().raw_decode(src[i:])
+FX=92.4
+IN=[# ticker,name,sector,sub,qty,avg,price,code
+('NIFTYBEES','Nippon India ETF Nifty 50 BeES','ETF','Equity',3800,248.0,295.96,'INDS19182'),
+('JUNIORBEES','Nippon India ETF Nifty Next 50 Junior BeES','ETF','Equity',260,690.0,795.1,None),
+('MIDCAPETF','Mirae Asset Nifty Midcap 150 ETF','ETF','Equity',9000,19.5,23.34,'INDS20857'),
+('GOLDIETF','ICICI Prudential Gold ETF','ETF','Gold',2200,98.0,108.26,'INDS17215'),
+('HDFCBANK','HDFC Bank Limited','Financials','Private Banks',120,760.0,867.65,'INDS01992'),
+('ICICIBANK','ICICI Bank Limited','Financials','Private Banks',60,1180.0,1674.0,'INDS01995'),
+('RELIANCE','Reliance Industries Ltd','Energy','Oil & Gas - Refining & Marketing',50,1310.0,1275.4,'INDS01052'),
+('M&M','Mahindra and Mahindra Ltd','Consumer Discretionary','Four Wheelers',20,2900.0,3480.0,'INDS01150'),
+('LIQUIDCASE','Zerodha Nifty 1D Rate Liquid ETF','ETF','Liquid',900,108.0,117.44,'INDS28892'),
+]
+US=[('GOOGL','Alphabet Class A',3.2,248.0,312.0),('CNDX','iShares NASDAQ 100 UCITS ETF USD (Acc)',2.0,1150.0,1290.0),('NVDA','Nvidia',14,150.0,176.0),('AMZN','Amazon',6,205.0,228.0)]
+tt={'brokerCount':1,'securities':[{'sid':t[0],'name':t[1],'ticker':t[0],'sector':t[2],'subSector':t[3],'quantity':t[4],'averagePrice':t[5]} for t in IN]}
+ttp={'holdings':[{'name':t[1],'ticker':t[0],'type':'STOCK','investedValue':round(t[4]*t[5],2),'currentValue':round(t[4]*t[6],2),'returnPct':round((t[6]/t[5]-1)*100,3)} for t in IN]}
+ind={'holdings':[{'investment_code':t[7] or 'X_'+t[0],'investment':t[1],'assetclass_l2':'liquid' if t[3]=='Liquid' else 'gold' if t[3]=='Gold' else 'equity','market_value':round(t[4]*t[6],2),'total_units':t[4],'unit_price':t[6],'one_day_change':round(t[4]*t[6]*0.002,2)} for t in IN]}
+mfv,mfc=318400.0,262000.0
+mf={'holdings':[{'investment_code':'SAMPLE1','investment':'Parag Parikh Flexi Cap Fund -Direct Plan-Growth','assetclass_l2':'equity','market_value':mfv,'invested_amount':mfc,'one_day_change':1200.0}]}
+us={'holdings':[]}
+for c,n,q,a,p in US:
+  code='LSE~CNDX' if c=='CNDX' else c
+  us['holdings'].append({'investment_code':code,'investment':n,'invested_amount':round(q*a*88.5,2),'market_value':round(q*p*FX,2),'one_day_change':round(q*p*FX*0.003,2),'current_value_usd':round(q*p,2),'invested_value_usd':round(q*a,2)})
+stock=sum(h['market_value'] for h in ind['holdings']);usv=sum(h['market_value'] for h in us['holdings'])
+invs=[('STOCK',stock),('US_STOCK',usv),('MF',mfv),('EPF',210000.0),('FD',120000.0),('SA',85000.0),('NPS',60000.0)]
+snap={'total_networth':round(sum(v for _,v in invs),2),'investments':[{'asset_type':a,'current_value':round(v,2)} for a,v in invs],'liabilities':{'loans':[],'credit_cards':[]}}
+keep={t[7] for t in IN if t[7]}|{c for c,*_ in US}
+w52={k:v for k,v in old['w52'].items() if k in keep}
+seed={'at':old['at'],'snap':snap,'ind':ind,'us':us,'mf':mf,'tt':tt,'ttp':ttp,'w52':w52}
+s=src[:i]+json.dumps(seed,separators=(',',':'))+src[i+end:]
+def rep(a,b,cnt=1):
+    global s
+    n=s.count(a)
+    if n!=cnt: sys.exit(f'expected {cnt} of {a[:70]!r}, found {n}')
+    s=s.replace(a,b)
+rep("const KEY='pw-india-v1';","const KEY='pw-sample-v1';const PUBLIC=true;")
+rep("claude.use('mcp'):null","null:null")
+rep("<title>Personal Wealth · India</title>","<title>Personal Wealth · India — sample</title>")
+rep("Your data from INDmoney and Tickertape, with estimates where marked.","Sample portfolio with made-up numbers, for demonstration and feedback.")
+rep("S.mineSrc==='snapshot'?'Snapshot':'Your data'}","S.mineSrc==='snapshot'?'Sample data':'Sample data'}")
+rep("'Snapshot (live data unreadable)'","'Sample data'")
+rep("if(S.preset==='mine'){const nd=new Date();","if(!S.pubInit){S.journal=[];S.monthPlan={};delete S.sweepFrom;S.efMin=300000;S.efGoal=350000;S.income=150000;S.essentials=50000;S.emi=0;S.surplus=S.surplusBase=100000;S.pubInit=true}\nif(S.preset==='mine'){const nd=new Date();")
+s=s.replace("</style>","\n.rfb{display:none!important}\n</style>",1)
+for pat in [r"if\(S\.preset==='mine'&&!S\.migr10\)\{.*?S\.migr10=true\}",r"if\(S\.preset==='mine'&&!S\.migr6\)\{.*?S\.migr6=true\}"]:
+    s,n=re.subn(pat,'',s,count=1,flags=re.S)
+    if n!=1: sys.exit('block not found '+pat)
+s,n=re.subn(r"S\.journal=\[\{id:'jef1'.*?filter\(j=>j\.id!=='jef1'\)\];","",s,count=1,flags=re.S)
+if n!=1: sys.exit('jef1 not found')
+open('index.html','w').write(s)
+print('ok',round(snap['total_networth']),round(stock),round(usv))
