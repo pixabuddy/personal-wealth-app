@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Personal Wealth · India — sample</title>
+<script>(function(){var K="pw-theme",d=document.documentElement,t="light";try{t=localStorage.getItem(K)||"light"}catch(e){}d.setAttribute("data-theme",t);function sync(){var b=document.getElementById("themeBtn");if(b){var dk=d.getAttribute("data-theme")==="dark";b.setAttribute("aria-label",dk?"Switch to light theme":"Switch to dark theme")}}document.addEventListener("DOMContentLoaded",sync);document.addEventListener("click",function(e){if(!e.target.closest||!e.target.closest("#themeBtn"))return;var n=d.getAttribute("data-theme")==="dark"?"light":"dark";d.setAttribute("data-theme",n);try{localStorage.setItem(K,n)}catch(e){}sync();window.dispatchEvent(new Event("pw-theme"))})})();</script>
 <meta name="claude:search" content="A rule-driven personal finance and wealth app for India with a money health strip, a regime-aware monthly sweep rule with receipts, a four-step monthly money plan, holdings with a treemap and filter chips, and planning modules for targets, what-ifs, look-through, tax, goals, performance, stress tests, currency and a journal. Clean green and white fintech dashboard with sample INR data, persona presets and a guided tour.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -402,6 +403,9 @@ h1,h2,h3,#greet,.verdict,.brand>span,.dr h2,#mineGate h2,
 h1,#greet{letter-spacing:-.035em}h2{letter-spacing:-.025em}h3{letter-spacing:-.015em}
 
 .rfb{display:none!important}
+
+.thbtn{display:inline-grid;place-items:center;width:36px;height:36px;flex:none;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--ink2);cursor:pointer;transition:background .2s,color .2s}.thbtn:hover{color:var(--ink);background:var(--soft)}.thbtn:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.thbtn .th-sun{display:none}:root[data-theme=dark] .thbtn .th-sun{display:block}:root[data-theme=dark] .thbtn .th-moon{display:none}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -424,6 +428,7 @@ h1,#greet{letter-spacing:-.035em}h2{letter-spacing:-.025em}h3{letter-spacing:-.0
  <div class="row" style="margin-left:auto;gap:10px">
   <span hidden id="planMini"></span><span hidden id="planDots"></span>
   <span class="status" id="liveStatus"></span>
+  <button type="button" class="thbtn" id="themeBtn" aria-label="Switch to dark theme" title="Switch theme"><svg class="th-moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg><svg class="th-sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></button>
 
  </div>
 </div>

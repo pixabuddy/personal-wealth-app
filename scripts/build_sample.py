@@ -43,10 +43,19 @@ rep("S.mineSrc==='snapshot'?'Snapshot':'Your data'}","S.mineSrc==='snapshot'?'Sa
 rep("'Snapshot (live data unreadable)'","'Sample data'")
 rep("if(S.preset==='mine'){const nd=new Date();","if(!S.pubInit){S.journal=[];S.monthPlan={};delete S.sweepFrom;S.efMin=300000;S.efGoal=350000;S.income=150000;S.essentials=50000;S.emi=0;S.surplus=S.surplusBase=100000;S.pubInit=true}\nif(S.preset==='mine'){const nd=new Date();")
 s=s.replace("</style>","\n.rfb{display:none!important}\n</style>",1)
+
+# Light theme by default on the public site, with a toggle to dark (remembered per browser)
+THEME_BTN='<button type="button" class="thbtn" id="themeBtn" aria-label="Switch to dark theme" title="Switch theme"><svg class="th-moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg><svg class="th-sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></button>'
+rep('<span class="status" id="liveStatus"></span>\n','<span class="status" id="liveStatus"></span>\n  '+THEME_BTN+'\n')
+THEME_CSS='\n.thbtn{display:inline-grid;place-items:center;width:36px;height:36px;flex:none;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--ink2);cursor:pointer;transition:background .2s,color .2s}.thbtn:hover{color:var(--ink);background:var(--soft)}.thbtn:focus-visible{outline:2px solid var(--brand);outline-offset:2px}\n.thbtn .th-sun{display:none}:root[data-theme=dark] .thbtn .th-sun{display:block}:root[data-theme=dark] .thbtn .th-moon{display:none}\n'
+s=s.replace("</style>",THEME_CSS+"</style>",1)
+THEME_JS='<script>(function(){var K="pw-theme",d=document.documentElement,t="light";try{t=localStorage.getItem(K)||"light"}catch(e){}d.setAttribute("data-theme",t);function sync(){var b=document.getElementById("themeBtn");if(b){var dk=d.getAttribute("data-theme")==="dark";b.setAttribute("aria-label",dk?"Switch to light theme":"Switch to dark theme")}}document.addEventListener("DOMContentLoaded",sync);document.addEventListener("click",function(e){if(!e.target.closest||!e.target.closest("#themeBtn"))return;var n=d.getAttribute("data-theme")==="dark"?"light":"dark";d.setAttribute("data-theme",n);try{localStorage.setItem(K,n)}catch(e){}sync();window.dispatchEvent(new Event("pw-theme"))})})();</script>'
+rep('<title>Personal Wealth · India — sample</title>','<title>Personal Wealth · India — sample</title>\n'+THEME_JS)
+
 for pat in [r"if\(S\.preset==='mine'&&!S\.migr10\)\{.*?S\.migr10=true\}",r"if\(S\.preset==='mine'&&!S\.migr6\)\{.*?S\.migr6=true\}"]:
     s,n=re.subn(pat,'',s,count=1,flags=re.S)
     if n!=1: sys.exit('block not found '+pat)
 s,n=re.subn(r"S\.journal=\[\{id:'jef1'.*?filter\(j=>j\.id!=='jef1'\)\];","",s,count=1,flags=re.S)
 if n!=1: sys.exit('jef1 not found')
-open('index.html','w').write(s)
+open('site/index.html','w').write(s)
 print('ok',round(snap['total_networth']),round(stock),round(usv))
